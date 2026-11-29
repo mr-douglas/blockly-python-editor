@@ -126,10 +126,8 @@ describe('educational toolbox parity', () => {
     const extend = blocks(namedCategory('Lists')).find(
       (item) => item.type === 'lists_extend',
     )!;
-    const items = (extend.inputs?.ITEMS as any).block;
-    expect(items.type).toBe('lists_create_with');
-    expect(items.extraState.itemCount).toBe(2);
-    expect(items.inputs.ADD0.shadow.fields.TEXT).toBe('item 1');
+    // The first slot is left empty for students to fill in
+    expect(extend.inputs?.ITEMS).toBeUndefined();
     expect((extend.inputs?.LIST as any).block.fields.VAR.name).toBe('list');
 
     // The toolbox entry can be turned into a real block
@@ -138,7 +136,8 @@ describe('educational toolbox parity', () => {
       extend as unknown as Blockly.serialization.blocks.State,
       workspace,
     );
-    expect(block.getInputTargetBlock('ITEMS')?.type).toBe('lists_create_with');
+    expect(block.getInput('ITEMS')).toBeTruthy();
+    expect(block.getInputTargetBlock('ITEMS')).toBeNull();
     expect(block.getInputTargetBlock('LIST')?.type).toBe('variables_get');
     workspace.dispose();
   });
