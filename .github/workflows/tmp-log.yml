@@ -1,0 +1,25 @@
+name: Temporary CI log
+on:
+  push:
+    branches: [prefill-main-window]
+    paths: [.github/workflows/tmp-log.yml]
+permissions:
+  contents: write
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          (npm run typecheck; npx vitest run tests/main-window-prefill.test.ts tests/dynamic-toolbox-parity.test.ts) > tmp-ci-log.txt 2>&1 || true
+          tail -c 20000 tmp-ci-log.txt > tmp-ci-log-tail.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp-ci-log-tail.txt
+          git commit -m "tmp log"
+          git push
