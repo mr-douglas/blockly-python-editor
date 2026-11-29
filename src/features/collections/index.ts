@@ -27,6 +27,18 @@ export const collectionsFeature: FeatureModule = {
     block('lists_append', {
       inputs: {ITEM: textShadow('item'), LIST: variableBlock('list')},
     }),
+    block('lists_extend', {
+      inputs: {
+        ITEMS: {
+          block: {
+            type: 'lists_create_with',
+            extraState: {itemCount: 2},
+            inputs: {ADD0: textShadow('item 1'), ADD1: textShadow('item 2')},
+          },
+        },
+        LIST: variableBlock('list'),
+      },
+    }),
     block('lists_remove', {
       inputs: {ITEM: textShadow('item'), LIST: variableBlock('list')},
     }),

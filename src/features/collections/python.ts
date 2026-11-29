@@ -12,6 +12,11 @@ export function registerPython(generator: PythonGenerator): void {
     const list = python.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
     return `${list}.append(${item})\n`;
   };
+  generator.forBlock.lists_extend = (block: Block, python) => {
+    const items = python.valueToCode(block, 'ITEMS', Order.NONE) || '[]';
+    const list = python.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
+    return `${list}.extend(${items})\n`;
+  };
   generator.forBlock.lists_remove = (block: Block, python) => {
     const item = python.valueToCode(block, 'ITEM', Order.NONE) || 'None';
     const list = python.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
