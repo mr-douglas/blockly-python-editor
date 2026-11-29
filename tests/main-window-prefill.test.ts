@@ -45,23 +45,34 @@ describe('"set [window] to main window" in the Window flyout', () => {
 
   it('is prefilled with the window when there is exactly one', () => {
     const {workspace, setAsRoot} = windowFlyout(['my_window']);
-    const window = workspace.getVariableMap().getVariablesOfType('GUI_Window')[0];
+    const mainWindow = workspace
+      .getVariableMap()
+      .getVariablesOfType('GUI_Window')[0];
     expect(setAsRoot.inputs?.WINDOW.block.type).toBe(
       'tkinter_variables_get_window',
     );
-    expect(setAsRoot.inputs?.WINDOW.block.fields.VAR.id).toBe(window.getId());
+    expect(setAsRoot.inputs?.WINDOW.block.fields.VAR.id).toBe(
+      mainWindow.getId(),
+    );
 
-    // Dragging it out makes a real block that generates the right Python
+    // Dragging it out makes a real block that generates the right Python.
+    // (Built in a headless workspace with the same variable, because the
+    // test's WorkspaceSvg isn't rendered.)
+    const headless = new Blockly.Workspace();
+    headless
+      .getVariableMap()
+      .createVariable('my_window', 'GUI_Window', mainWindow.getId());
     const block = Blockly.serialization.blocks.append(
       setAsRoot as unknown as Blockly.serialization.blocks.State,
-      workspace,
+      headless,
     );
-    expect(block.getInputTargetBlock('WINDOW')?.getField('VAR')?.getText()).toBe(
-      'my_window',
-    );
-    expect(pythonGenerator.workspaceToCode(workspace)).toContain(
+    const target = block.getInputTargetBlock('WINDOW');
+    expect(target?.type).toBe('tkinter_variables_get_window');
+    expect(target?.getField('VAR')?.getText()).toBe('my_window');
+    expect(pythonGenerator.workspaceToCode(headless)).toContain(
       'my_window = tkinter.Tk()',
     );
+    headless.dispose();
     workspace.dispose();
   });
 
