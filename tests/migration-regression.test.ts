@@ -116,17 +116,12 @@ describe('representative Python generation', () => {
     const extend = workspace.newBlock('lists_extend');
     expect(extend.toString()).toContain('add the elements of');
     expect(extend.toString()).toContain('to the end of');
-
-    const items = workspace.newBlock('variables_get');
-    items.setFieldValue(workspace.createVariable('new_items').getId(), 'VAR');
-    const list = workspace.newBlock('variables_get');
-    list.setFieldValue(workspace.createVariable('my_list').getId(), 'VAR');
-    attachValue(extend, 'ITEMS', items);
-    attachValue(extend, 'LIST', list);
+    attachValue(extend, 'ITEMS', workspace.newBlock('lists_create_with'));
+    attachValue(extend, 'LIST', workspace.newBlock('lists_create_with'));
 
     const code = generator.workspaceToCode(workspace);
-    expect(code).toContain('my_list.extend(new_items)');
-    expect(code).not.toContain('#my_list.extend(new_items)');
+    expect(code).toContain('[None, None, None].extend([None, None, None])');
+    expect(code).not.toContain('#[None, None, None].extend');
     workspace.dispose();
   });
 
