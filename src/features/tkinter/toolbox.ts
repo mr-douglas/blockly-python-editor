@@ -20,24 +20,47 @@ const widgetFont = () =>
     },
   });
 
-const windowBlocks: FlyoutItem[] = [
-  block('tkinter_set_window_as_root'),
-  block('tkinter_set_additional_window'),
-  block('tkinter_window_mainloop'),
-  block('tkinter_window_set_title', {
-    inputs: {TITLE: textShadow('My Window')},
-  }),
-  block('tkinter_window_set_dimensions', {
+/**
+ * "set [window] to main window". If the student has made exactly one window,
+ * it has to be the main window, so that window is already filled in.
+ */
+function setWindowAsRoot(workspace: Blockly.WorkspaceSvg): FlyoutItem {
+  const windows = workspace
+    .getVariableMap()
+    .getVariablesOfType('GUI_Window');
+  if (windows.length !== 1) return block('tkinter_set_window_as_root');
+  return block('tkinter_set_window_as_root', {
     inputs: {
-      WIDTH: numberShadow(400),
-      HEIGHT: numberShadow(400),
+      WINDOW: {
+        block: {
+          type: 'tkinter_variables_get_window',
+          fields: {VAR: {id: windows[0].getId()}},
+        },
+      },
     },
-  }),
-  block('tkinter_window_set_resizable'),
-  block('tkinter_window_after', {inputs: {TIME: numberShadow(1)}}),
-  block('tkinter_window_set_close_command'),
-  block('tkinter_window_destroy'),
-];
+  });
+}
+
+function windowBlocks(workspace: Blockly.WorkspaceSvg): FlyoutItem[] {
+  return [
+    setWindowAsRoot(workspace),
+    block('tkinter_set_additional_window'),
+    block('tkinter_window_mainloop'),
+    block('tkinter_window_set_title', {
+      inputs: {TITLE: textShadow('My Window')},
+    }),
+    block('tkinter_window_set_dimensions', {
+      inputs: {
+        WIDTH: numberShadow(400),
+        HEIGHT: numberShadow(400),
+      },
+    }),
+    block('tkinter_window_set_resizable'),
+    block('tkinter_window_after', {inputs: {TIME: numberShadow(1)}}),
+    block('tkinter_window_set_close_command'),
+    block('tkinter_window_destroy'),
+  ];
+}
 
 const labelBlocks: FlyoutItem[] = [
   block('tkinter_add_widget_to_window'),
