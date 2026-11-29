@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New Lists block: "add the elements of [list] to the end of [list]", which
+  generates `list.extend()`. It uses the same block ID (`lists_extend`) as the
+  original editor, so `.blockly` files using it load in both.
 - Buttons use the same Font Awesome icons as the original editor.
 - Blocks use the original editor's vibrant colours (HSV saturation 0.9,
   value 0.7) instead of Blockly's paler defaults.

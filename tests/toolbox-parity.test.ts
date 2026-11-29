@@ -120,6 +120,29 @@ describe('educational toolbox parity', () => {
     expect((append.inputs?.LIST as any).block.fields.VAR.name).toBe('list');
   });
 
+  it('offers the add-the-elements (extend) block straight after append', () => {
+    const types = blocks(namedCategory('Lists')).map((item) => item.type);
+    expect(types.indexOf('lists_extend')).toBe(types.indexOf('lists_append') + 1);
+    const extend = blocks(namedCategory('Lists')).find(
+      (item) => item.type === 'lists_extend',
+    )!;
+    const items = (extend.inputs?.ITEMS as any).block;
+    expect(items.type).toBe('lists_create_with');
+    expect(items.extraState.itemCount).toBe(2);
+    expect(items.inputs.ADD0.shadow.fields.TEXT).toBe('item 1');
+    expect((extend.inputs?.LIST as any).block.fields.VAR.name).toBe('list');
+
+    // The toolbox entry can be turned into a real block
+    const workspace = new Blockly.Workspace();
+    const block = Blockly.serialization.blocks.append(
+      extend as unknown as Blockly.serialization.blocks.State,
+      workspace,
+    );
+    expect(block.getInputTargetBlock('ITEMS')?.type).toBe('lists_create_with');
+    expect(block.getInputTargetBlock('LIST')?.type).toBe('variables_get');
+    workspace.dispose();
+  });
+
   it('restores the colour blocks and starter values to Turtle', () => {
     const turtle = blocks(namedCategory('Turtle'));
     expect(turtle.slice(-4).map((item) => item.type)).toEqual([

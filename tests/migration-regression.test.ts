@@ -50,13 +50,14 @@ describe('modular feature registration', () => {
       'gpiozero',
       'custom-code',
     ]);
-    expect(Object.keys(generator.forBlock)).toHaveLength(305);
+    expect(Object.keys(generator.forBlock)).toHaveLength(306);
   });
 
   it.each([
     'math_inv_trig',
     'text_newline',
     'lists_shuffle',
+    'lists_extend',
     'controls_try_except_finally',
     'procedures_get_name',
     'float',
@@ -107,6 +108,25 @@ describe('representative Python generation', () => {
     const code = generator.workspaceToCode(workspace);
     expect(code).toContain('import random');
     expect(code).toContain('random.shuffle([None, None, None])');
+    workspace.dispose();
+  });
+
+  it('generates list.extend() for the add-the-elements block', () => {
+    const workspace = makeWorkspace();
+    const extend = workspace.newBlock('lists_extend');
+    expect(extend.toString()).toContain('add the elements of');
+    expect(extend.toString()).toContain('to the end of');
+
+    const items = workspace.newBlock('variables_get');
+    items.setFieldValue(workspace.createVariable('new_items').getId(), 'VAR');
+    const list = workspace.newBlock('variables_get');
+    list.setFieldValue(workspace.createVariable('my_list').getId(), 'VAR');
+    attachValue(extend, 'ITEMS', items);
+    attachValue(extend, 'LIST', list);
+
+    const code = generator.workspaceToCode(workspace);
+    expect(code).toContain('my_list.extend(new_items)');
+    expect(code).not.toContain('#my_list.extend(new_items)');
     workspace.dispose();
   });
 
